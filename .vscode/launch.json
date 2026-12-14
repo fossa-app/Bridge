@@ -6,7 +6,7 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build tests",
-            "program": "${workspaceFolder}/tests/Bridge.Tests/bin/Debug/net10.0/Fossa.Bridge.Tests.dll",
+            "program": "${workspaceFolder}/tests/Bridge.Tests/bin/Debug/net11.0/Fossa.Bridge.Tests.dll",
             "args": [],
             "cwd": "${workspaceFolder}/tests/Bridge.Tests",
             "console": "internalConsole",

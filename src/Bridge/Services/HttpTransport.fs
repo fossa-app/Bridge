@@ -39,13 +39,16 @@ type HttpTransport(sender: IHttpRequestSender, serializer: IJsonSerializer, toke
             =
             let computation =
                 async {
-                    let! headers = getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+                    let! headers =
+                        getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
 
                     let req: HttpRequestMessage =
-                        { Method = HttpMethod.Get
-                          Uri = endpointUrl
-                          Content = None
-                          Headers = headers }
+                        {
+                            Method = HttpMethod.Get
+                            Uri = endpointUrl
+                            Content = None
+                            Headers = headers
+                        }
 
                     let! response = sender.SendAsync(req, cancellationToken) |> AsyncHelpers.awaitTask
 
@@ -72,14 +75,18 @@ type HttpTransport(sender: IHttpRequestSender, serializer: IJsonSerializer, toke
             ) =
             let computation =
                 async {
-                    let! headers = getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+                    let! headers =
+                        getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+
                     let stringBody = serializer.Serialize(request)
 
                     let req: HttpRequestMessage =
-                        { Method = HttpMethod.Post
-                          Uri = endpointUrl
-                          Content = Some stringBody
-                          Headers = headers }
+                        {
+                            Method = HttpMethod.Post
+                            Uri = endpointUrl
+                            Content = Some stringBody
+                            Headers = headers
+                        }
 
                     let! response = sender.SendAsync(req, cancellationToken) |> AsyncHelpers.awaitTask
                     return toClientUnitResult response
@@ -96,14 +103,18 @@ type HttpTransport(sender: IHttpRequestSender, serializer: IJsonSerializer, toke
             ) =
             let computation =
                 async {
-                    let! headers = getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+                    let! headers =
+                        getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+
                     let stringBody = serializer.Serialize(request)
 
                     let req: HttpRequestMessage =
-                        { Method = HttpMethod.Put
-                          Uri = endpointUrl
-                          Content = Some stringBody
-                          Headers = headers }
+                        {
+                            Method = HttpMethod.Put
+                            Uri = endpointUrl
+                            Content = Some stringBody
+                            Headers = headers
+                        }
 
                     let! response = sender.SendAsync(req, cancellationToken) |> AsyncHelpers.awaitTask
                     return toClientUnitResult response
@@ -120,14 +131,18 @@ type HttpTransport(sender: IHttpRequestSender, serializer: IJsonSerializer, toke
             ) =
             let computation =
                 async {
-                    let! headers = getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+                    let! headers =
+                        getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+
                     let stringBody = serializer.Serialize(request)
 
                     let req: HttpRequestMessage =
-                        { Method = HttpMethod.Patch
-                          Uri = endpointUrl
-                          Content = Some stringBody
-                          Headers = headers }
+                        {
+                            Method = HttpMethod.Patch
+                            Uri = endpointUrl
+                            Content = Some stringBody
+                            Headers = headers
+                        }
 
                     let! response = sender.SendAsync(req, cancellationToken) |> AsyncHelpers.awaitTask
                     return toClientUnitResult response
@@ -140,13 +155,16 @@ type HttpTransport(sender: IHttpRequestSender, serializer: IJsonSerializer, toke
             =
             let computation =
                 async {
-                    let! headers = getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
+                    let! headers =
+                        getHeaders endpointSecurity cancellationToken |> AsyncHelpers.awaitTask
 
                     let req: HttpRequestMessage =
-                        { Method = HttpMethod.Delete
-                          Uri = endpointUrl
-                          Content = None
-                          Headers = headers }
+                        {
+                            Method = HttpMethod.Delete
+                            Uri = endpointUrl
+                            Content = None
+                            Headers = headers
+                        }
 
                     let! response = sender.SendAsync(req, cancellationToken) |> AsyncHelpers.awaitTask
                     return toClientUnitResult response

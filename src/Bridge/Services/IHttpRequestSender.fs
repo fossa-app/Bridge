@@ -11,10 +11,12 @@ type HttpMethod =
     | Delete
 
 type HttpRequestMessage =
-    { Method: HttpMethod
-      Uri: string
-      Content: string option
-      Headers: (string * string) list }
+    {
+        Method: HttpMethod
+        Uri: string
+        Content: string option
+        Headers: (string * string) list
+    }
 
 type HttpResponseMessage = { StatusCode: int; Content: string }
 

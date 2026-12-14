@@ -3,14 +3,14 @@
   "isRoot": true,
   "tools": {
     "fable": {
-      "version": "5.27.0",
+      "version": "5.28.0",
       "commands": [
         "fable"
       ],
       "rollForward": false
     },
     "fantomas": {
-      "version": "8.1.1",
+      "version": "8.1.3",
       "commands": [
         "fantomas"
       ],
@@ -24,7 +24,7 @@
       "rollForward": false
     },
     "dotnet-outdated-tool": {
-      "version": "4.8.1",
+      "version": "4.9.0",
       "commands": [
         "dotnet-outdated"
       ],

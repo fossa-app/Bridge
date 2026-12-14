@@ -84,107 +84,117 @@ let private expectNoPascalCaseQueryNames (url: string) =
 let tests =
     testList
         "ClientQueryParameterTests"
-        [ testCase "Branch query uses camelCase query parameter names"
-          <| fun _ ->
-              let transport = CapturingTransport()
-              let client = BranchClient(transport)
+        [
+            testCase "Branch query uses camelCase query parameter names"
+            <| fun _ ->
+                let transport = CapturingTransport()
+                let client = BranchClient(transport)
 
-              client
-                  .getBranchesAsync(
-                      { id = idList [ 1L; 2L ]
-                        search = "north"
-                        pageNumber = Nullable 3
-                        pageSize = Nullable 25 },
-                      CancellationToken.None
-                  )
-                  .GetAwaiter()
-                  .GetResult()
-              |> ignore
+                client
+                    .getBranchesAsync(
+                        {
+                            id = idList [ 1L; 2L ]
+                            search = "north"
+                            pageNumber = Nullable 3
+                            pageSize = Nullable 25
+                        },
+                        CancellationToken.None
+                    )
+                    .GetAwaiter()
+                    .GetResult()
+                |> ignore
 
-              let url = capturedUrl transport
+                let url = capturedUrl transport
 
-              Expect.equal
-                  url
-                  "api/1.0/Branches?id=1&id=2&search=north&pageNumber=3&pageSize=25"
-                  "Branch query should use camelCase wire names"
+                Expect.equal
+                    url
+                    "api/1.0/Branches?id=1&id=2&search=north&pageNumber=3&pageSize=25"
+                    "Branch query should use camelCase wire names"
 
-              expectNoPascalCaseQueryNames url
+                expectNoPascalCaseQueryNames url
 
-          testCase "Department query uses camelCase query parameter names"
-          <| fun _ ->
-              let transport = CapturingTransport()
-              let client = DepartmentClient(transport)
+            testCase "Department query uses camelCase query parameter names"
+            <| fun _ ->
+                let transport = CapturingTransport()
+                let client = DepartmentClient(transport)
 
-              client
-                  .getDepartmentsAsync(
-                      { id = idList [ 10L; 20L ]
-                        search = "ops"
-                        pageNumber = Nullable 2
-                        pageSize = Nullable 50 },
-                      CancellationToken.None
-                  )
-                  .GetAwaiter()
-                  .GetResult()
-              |> ignore
+                client
+                    .getDepartmentsAsync(
+                        {
+                            id = idList [ 10L; 20L ]
+                            search = "ops"
+                            pageNumber = Nullable 2
+                            pageSize = Nullable 50
+                        },
+                        CancellationToken.None
+                    )
+                    .GetAwaiter()
+                    .GetResult()
+                |> ignore
 
-              let url = capturedUrl transport
+                let url = capturedUrl transport
 
-              Expect.equal
-                  url
-                  "api/1.0/Departments?id=10&id=20&search=ops&pageNumber=2&pageSize=50"
-                  "Department query should use camelCase wire names"
+                Expect.equal
+                    url
+                    "api/1.0/Departments?id=10&id=20&search=ops&pageNumber=2&pageSize=50"
+                    "Department query should use camelCase wire names"
 
-              expectNoPascalCaseQueryNames url
+                expectNoPascalCaseQueryNames url
 
-          testCase "Employee query uses camelCase query parameter names"
-          <| fun _ ->
-              let transport = CapturingTransport()
-              let client = EmployeeClient(transport)
+            testCase "Employee query uses camelCase query parameter names"
+            <| fun _ ->
+                let transport = CapturingTransport()
+                let client = EmployeeClient(transport)
 
-              client
-                  .getEmployeesAsync(
-                      { id = idList [ 99L ]
-                        search = "casey"
-                        pageNumber = Nullable 4
-                        pageSize = Nullable 15
-                        reportsToId = Nullable 7L
-                        topLevelOnly = Nullable true },
-                      CancellationToken.None
-                  )
-                  .GetAwaiter()
-                  .GetResult()
-              |> ignore
+                client
+                    .getEmployeesAsync(
+                        {
+                            id = idList [ 99L ]
+                            search = "casey"
+                            pageNumber = Nullable 4
+                            pageSize = Nullable 15
+                            reportsToId = Nullable 7L
+                            topLevelOnly = Nullable true
+                        },
+                        CancellationToken.None
+                    )
+                    .GetAwaiter()
+                    .GetResult()
+                |> ignore
 
-              let url = capturedUrl transport
+                let url = capturedUrl transport
 
-              Expect.equal
-                  url
-                  "api/1.0/Employees?id=99&search=casey&pageNumber=4&pageSize=15&reportsToId=7&topLevelOnly=true"
-                  "Employee query should use camelCase wire names"
+                Expect.equal
+                    url
+                    "api/1.0/Employees?id=99&search=casey&pageNumber=4&pageSize=15&reportsToId=7&topLevelOnly=true"
+                    "Employee query should use camelCase wire names"
 
-              expectNoPascalCaseQueryNames url
+                expectNoPascalCaseQueryNames url
 
-          testCase "Employee paging query uses camelCase query parameter names"
-          <| fun _ ->
-              let transport = CapturingTransport()
-              let client = EmployeeClient(transport)
+            testCase "Employee paging query uses camelCase query parameter names"
+            <| fun _ ->
+                let transport = CapturingTransport()
+                let client = EmployeeClient(transport)
 
-              client
-                  .getEmployeesPagingAsync(
-                      { search = "casey"
-                        pageNumber = Nullable 5
-                        pageSize = Nullable 30 },
-                      CancellationToken.None
-                  )
-                  .GetAwaiter()
-                  .GetResult()
-              |> ignore
+                client
+                    .getEmployeesPagingAsync(
+                        {
+                            search = "casey"
+                            pageNumber = Nullable 5
+                            pageSize = Nullable 30
+                        },
+                        CancellationToken.None
+                    )
+                    .GetAwaiter()
+                    .GetResult()
+                |> ignore
 
-              let url = capturedUrl transport
+                let url = capturedUrl transport
 
-              Expect.equal
-                  url
-                  "api/1.0/Employees?search=casey&pageNumber=5&pageSize=30"
-                  "Employee paging query should use camelCase wire names"
+                Expect.equal
+                    url
+                    "api/1.0/Employees?search=casey&pageNumber=5&pageSize=30"
+                    "Employee paging query should use camelCase wire names"
 
-              expectNoPascalCaseQueryNames url ]
+                expectNoPascalCaseQueryNames url
+        ]
