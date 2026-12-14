@@ -28,71 +28,80 @@ let private problemJson =
 let tests =
     testList
         "HttpTransportTests"
-        [ testCase "GetAsync returns success for 2xx response"
-          <| fun _ ->
-              let transport =
-                  createTransport
-                      { StatusCode = 200
-                        Content = "{\"type\":null,\"title\":\"OK\",\"status\":200,\"detail\":null,\"instance\":null}" }
+        [
+            testCase "GetAsync returns success for 2xx response"
+            <| fun _ ->
+                let transport =
+                    createTransport
+                        {
+                            StatusCode = 200
+                            Content =
+                                "{\"type\":null,\"title\":\"OK\",\"status\":200,\"detail\":null,\"instance\":null}"
+                        }
 
-              let result =
-                  transport
-                      .GetAsync<ProblemDetailsModel>("/test", Anonymous, CancellationToken.None)
-                      .GetAwaiter()
-                      .GetResult()
+                let result =
+                    transport
+                        .GetAsync<ProblemDetailsModel>("/test", Anonymous, CancellationToken.None)
+                        .GetAwaiter()
+                        .GetResult()
 
-              match result with
-              | ClientResult.Success value ->
-                  Expect.equal value.status 200 "Status should deserialize"
-                  Expect.equal value.title "OK" "Title should deserialize"
-              | ClientResult.Failure _ -> failtest "Expected success"
+                match result with
+                | ClientResult.Success value ->
+                    Expect.equal value.status 200 "Status should deserialize"
+                    Expect.equal value.title "OK" "Title should deserialize"
+                | ClientResult.Failure _ -> failtest "Expected success"
 
-          testCase "GetAsync returns problem for non-2xx response"
-          <| fun _ ->
-              let transport =
-                  createTransport
-                      { StatusCode = 404
-                        Content = problemJson }
+            testCase "GetAsync returns problem for non-2xx response"
+            <| fun _ ->
+                let transport =
+                    createTransport
+                        {
+                            StatusCode = 404
+                            Content = problemJson
+                        }
 
-              let result =
-                  transport
-                      .GetAsync<ProblemDetailsModel>("/test", Anonymous, CancellationToken.None)
-                      .GetAwaiter()
-                      .GetResult()
+                let result =
+                    transport
+                        .GetAsync<ProblemDetailsModel>("/test", Anonymous, CancellationToken.None)
+                        .GetAwaiter()
+                        .GetResult()
 
-              match result with
-              | ClientResult.Success _ -> failtest "Expected problem"
-              | ClientResult.Failure problem ->
-                  Expect.equal problem.status 404 "Status should deserialize"
-                  Expect.equal problem.title "Not Found" "Title should deserialize"
+                match result with
+                | ClientResult.Success _ -> failtest "Expected problem"
+                | ClientResult.Failure problem ->
+                    Expect.equal problem.status 404 "Status should deserialize"
+                    Expect.equal problem.title "Not Found" "Title should deserialize"
 
-          testCase "PostAsync returns unit success for 2xx response"
-          <| fun _ ->
-              let transport = createTransport { StatusCode = 204; Content = "" }
+            testCase "PostAsync returns unit success for 2xx response"
+            <| fun _ ->
+                let transport = createTransport { StatusCode = 204; Content = "" }
 
-              let result =
-                  transport
-                      .PostAsync<string>("/test", Anonymous, "payload", CancellationToken.None)
-                      .GetAwaiter()
-                      .GetResult()
+                let result =
+                    transport
+                        .PostAsync<string>("/test", Anonymous, "payload", CancellationToken.None)
+                        .GetAwaiter()
+                        .GetResult()
 
-              Expect.equal result ClientUnitResultHelpers.success "No-body success should return unit success"
+                Expect.equal result ClientUnitResultHelpers.success "No-body success should return unit success"
 
-          testCase "PostAsync returns unit problem for non-2xx response"
-          <| fun _ ->
-              let transport =
-                  createTransport
-                      { StatusCode = 404
-                        Content = problemJson }
+            testCase "PostAsync returns unit problem for non-2xx response"
+            <| fun _ ->
+                let transport =
+                    createTransport
+                        {
+                            StatusCode = 404
+                            Content = problemJson
+                        }
 
-              let result =
-                  transport
-                      .PostAsync<string>("/test", Anonymous, "payload", CancellationToken.None)
-                      .GetAwaiter()
-                      .GetResult()
+                let result =
+                    transport
+                        .PostAsync<string>("/test", Anonymous, "payload", CancellationToken.None)
+                        .GetAwaiter()
+                        .GetResult()
 
-              match result with
-              | ClientUnitResult.Success -> failtest "Expected problem"
-              | ClientUnitResult.Failure problem ->
-                  Expect.equal problem.status 404 "Status should deserialize"
-                  Expect.equal problem.title "Not Found" "Title should deserialize" ]
+                match result with
+                | ClientUnitResult.Success -> failtest "Expected problem"
+                | ClientUnitResult.Failure problem ->
+                    Expect.equal problem.status 404 "Status should deserialize"
+                    Expect.equal problem.title "Not Found" "Title should deserialize"
+        ]

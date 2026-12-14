@@ -12,18 +12,20 @@ open Fossa.Bridge.Services.UrlHelpers
 type BranchClient(transport: IHttpTransport) =
     let buildUrl (queryParams: BranchQueryRequestModel) =
         let parameters =
-            [ match Option.ofObj queryParams.id with
-              | Some ids when not (Seq.isEmpty ids) ->
-                  for id in ids do
-                      yield "id", (id: UrlPart)
-              | _ -> ()
-              match Option.ofObj queryParams.search with
-              | Some search when not (String.IsNullOrEmpty(search)) -> yield "search", (search: UrlPart)
-              | _ -> ()
-              if queryParams.pageNumber.HasValue then
-                  yield "pageNumber", (queryParams.pageNumber.Value: UrlPart)
-              if queryParams.pageSize.HasValue then
-                  yield "pageSize", (queryParams.pageSize.Value: UrlPart) ]
+            [
+                match Option.ofObj queryParams.id with
+                | Some ids when not (Seq.isEmpty ids) ->
+                    for id in ids do
+                        yield "id", (id: UrlPart)
+                | _ -> ()
+                match Option.ofObj queryParams.search with
+                | Some search when not (String.IsNullOrEmpty(search)) -> yield "search", (search: UrlPart)
+                | _ -> ()
+                if queryParams.pageNumber.HasValue then
+                    yield "pageNumber", (queryParams.pageNumber.Value: UrlPart)
+                if queryParams.pageSize.HasValue then
+                    yield "pageSize", (queryParams.pageSize.Value: UrlPart)
+            ]
 
         let endpointPath, securityRequirement = Endpoints.Branches
         composeRelativeUrl endpointPath securityRequirement [] parameters

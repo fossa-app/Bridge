@@ -5,10 +5,12 @@ open System
 open System.Globalization
 
 let private suffixMappings =
-    [ ".dev.localhost:4211", ".dev.localhost:5210"
-      ".test.localhost:4210", ".test.localhost:5211"
-      ".test.localhost:4211", ".test.localhost:5211"
-      ".localhost:4210", ".localhost:5210" ]
+    [
+        ".dev.localhost:4211", ".dev.localhost:5210"
+        ".test.localhost:4210", ".test.localhost:5211"
+        ".test.localhost:4211", ".test.localhost:5211"
+        ".localhost:4210", ".localhost:5210"
+    ]
 
 let getBackendOrigin (frontendOrigin: string) : string =
     let mapping =
