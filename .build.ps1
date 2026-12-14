@@ -505,7 +505,7 @@ Task PublishNPM PackNPM, ValidateVersion, {
     $state = Import-Clixml -Path ".\.trash\$Instance\state.clixml"
     $npmPackagePath = $state.NPMPackagePath
 
-    Exec { npm publish $npmPackagePath --access public --provenance }
+    Exec { npm publish $npmPackagePath --access public }
 }
 
 # Synopsis: Publish
