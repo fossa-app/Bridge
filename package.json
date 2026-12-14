@@ -2,6 +2,10 @@
   "name": "@fossa-app/bridge",
   "version": "1.0.0",
   "description": "Shared Domain Models and DTOs for Fossa UI and API",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fossa-app/Bridge.git"
+  },
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
