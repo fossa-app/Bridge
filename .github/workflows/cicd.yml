@@ -32,6 +32,7 @@ jobs:
         with:
           dotnet-version: latest
           dotnet-channel: STS
+          skip-lts-prepass: true
       - name: "Install InvokeBuild Module"
         shell: pwsh
         run: Install-Module -Name InvokeBuild -Force
