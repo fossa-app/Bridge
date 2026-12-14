@@ -21,6 +21,10 @@
   ],
   "author": "",
   "license": "MIT",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
   "dependencies": {
     "@fable-org/fable-library-ts": "^2.0.0"
   },
