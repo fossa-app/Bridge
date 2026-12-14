@@ -13,7 +13,11 @@
     Publish
 #>
 
-[System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Parameter is used actually.')]
+#requires -Version 7.4
+#requires -PSEdition Core
+
+[System.Diagnostics.CodeAnalysis.SuppressMessageAttribute(
+    'PSReviewUnusedParameter', '', Justification = 'Parameter is used actually.')]
 param(
     # Build Version
     [Parameter()]
@@ -175,7 +179,7 @@ Task Init {
     }
 
     $state | Export-Clixml -Path ".\.trash\$Instance\state.clixml"
-    Write-Output $state
+    print White ($state | Out-String)
 }
 
 # Synopsis: Clean previous build leftovers
@@ -225,7 +229,7 @@ Task EnsureCentralPackageVersions Clean, {
 }
 
 # Synopsis: Restore workloads
-Task RestoreWorkloads -If { -not $Fast } Clean, {
+Task RestoreWorkloads Clean, {
     Exec { dotnet workload restore }
 }
 
@@ -245,8 +249,15 @@ Task RestoreNPMPackages Clean, {
     Exec { npm ci }
 }
 
+# Synopsis: Restore PowerShell modules
+Task RestorePowerShellModules Clean, {
+    if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
+        Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+    }
+}
+
 # Synopsis: Restore
-Task Restore RestoreWorkloads, RestoreTools, RestoreNuGetPackages, RestoreNPMPackages
+Task Restore RestoreWorkloads, RestoreTools, RestorePowerShellModules, RestoreNuGetPackages, RestoreNPMPackages
 
 # Synopsis: Scan with DevSkim for security issues
 Task DevSkim Restore, {
@@ -259,13 +270,61 @@ Task DevSkim Restore, {
 
 # Synopsis: Format XML Files
 Task FormatXmlFiles Clean, {
-    Get-ChildItem -Include *.xml, *.config, *.props, *.targets, *.nuspec, *.resx, *.ruleset, *.vsixmanifest, *.vsct, *.xlf, *.csproj, *.fsproj, *.vbproj, *.slnx -Recurse -File
+    $xmlIncludes = @(
+        '*.xml', '*.config', '*.props', '*.targets', '*.nuspec',
+        '*.resx', '*.ruleset', '*.vsixmanifest', '*.vsct', '*.xlf',
+        '*.csproj', '*.fsproj', '*.vbproj', '*.slnx'
+    )
+    Get-ChildItem -Include $xmlIncludes -Recurse -File
     | Where-Object { -not (git check-ignore $PSItem) }
     | ForEach-Object {
-        Write-Output "Formatting XML File: $PSItem"
+        print White "Formatting XML File: $PSItem"
         $content = Get-Content -Path $PSItem -Raw
         $xml = [xml]$content
-        $xml.Save($PSItem)
+        $xmlSettings = New-Object System.Xml.XmlWriterSettings
+        $xmlSettings.Encoding = [System.Text.UTF8Encoding]::new($false)
+        $xmlSettings.Indent = $true
+        $xmlSettings.IndentChars = "  "
+        $xmlSettings.OmitXmlDeclaration = ($xml.FirstChild.NodeType -ne [System.Xml.XmlNodeType]::XmlDeclaration)
+        $writer = [System.Xml.XmlWriter]::Create((Convert-Path $PSItem), $xmlSettings)
+        try {
+            $xml.Save($writer)
+        }
+        finally {
+            $writer.Dispose()
+        }
+    }
+}
+
+# Synopsis: Format JSON Files
+Task FormatJsonFiles Clean, {
+    $serOptions = [System.Text.Json.JsonSerializerOptions]@{
+        WriteIndented = $true
+    }
+
+    Get-ChildItem -Include *.json, *.json5, *.webmanifest -Recurse -File
+    | Where-Object { -not (git check-ignore $PSItem) }
+    | Where-Object { $_.Name -notin 'package-lock.json', 'tsconfig.json' }
+    | ForEach-Object {
+        print White "Formatting JSON File: $PSItem"
+        $content = Get-Content -Path $PSItem -Raw
+        $json = [System.Text.Json.Nodes.JsonNode]::Parse($content)
+        $formatted = $json.ToJsonString($serOptions)
+        Set-Content -Path $PSItem.FullName -Value $formatted
+    }
+}
+
+# Synopsis: Format PowerShell Files
+Task FormatPowerShellFiles RestorePowerShellModules, {
+    Get-ChildItem -Include *.ps1, *.psm1, *.psd1 -Recurse -File
+    | Where-Object { -not (git check-ignore $PSItem) }
+    | ForEach-Object {
+        print White "Formatting PowerShell File: $PSItem"
+        $content = Get-Content -Path $PSItem -Raw
+        $formatted = Invoke-Formatter -ScriptDefinition $content
+        if ($null -ne $formatted -and $content -ne $formatted) {
+            Set-Content -Path $PSItem.FullName -Value $formatted -NoNewline
+        }
     }
 }
 
@@ -276,7 +335,7 @@ Task FormatFantomas Restore, {
 }
 
 # Synopsis: Format
-Task Format -If { -not $Fast } Restore, FormatXmlFiles, FormatFantomas
+Task Format -If { -not $Fast } Restore, FormatPowerShellFiles, FormatXmlFiles, FormatJsonFiles, FormatFantomas
 
 # Synopsis: Estimate Next Version
 Task EstimateVersion Restore, {
@@ -290,8 +349,25 @@ Task EstimateVersion Restore, {
     }
 
     $state | Export-Clixml -Path ".\.trash\$Instance\state.clixml"
-    Write-Output "Next version estimated to be $($state.NextVersion)"
-    Write-Output $state
+    print White "Next version estimated to be $($state.NextVersion)"
+    print White ($state | Out-String)
+}
+
+# Synopsis: Validate Next Version
+Task ValidateVersion EstimateVersion, {
+    $state = Import-Clixml -Path ".\.trash\$Instance\state.clixml"
+    $nextVersion = [System.Management.Automation.SemanticVersion]::New(
+        $state.NextVersion.Major, $state.NextVersion.Minor,
+        $state.NextVersion.Patch, $state.NextVersion.PreReleaseLabel)
+
+    $gitTags = git tag
+    $gitTagVersions = $gitTags | ForEach-Object { [System.Management.Automation.SemanticVersion]::Parse($_) }
+    $gitTagVersions = $gitTagVersions | Sort-Object -Descending
+    $latestTagVersion = $gitTagVersions | Select-Object -First 1
+
+    if ($nextVersion -lt $latestTagVersion) {
+        throw "Next Release version '$nextVersion' should be greater than or equal to '$latestTagVersion'"
+    }
 }
 
 # Synopsis: Build Project
@@ -342,7 +418,7 @@ Task PackNuGet Build, Test, {
     $state.NuGetPackagePath = $nugetPackage.FullName
 
     $state | Export-Clixml -Path ".\.trash\$Instance\state.clixml"
-    Write-Output $state
+    print White ($state | Out-String)
 }
 
 # Synopsis: Pack NPM package
@@ -402,14 +478,14 @@ Task PackNPM Build, Test, {
     $state.NPMPackagePath = $npmPackage.FullName
 
     $state | Export-Clixml -Path ".\.trash\$Instance\state.clixml"
-    Write-Output $state
+    print White ($state | Out-String)
 }
 
 # Synopsis: Pack
 Task Pack PackNuGet, PackNPM
 
 # Synopsis: Publish NuGet package
-Task PublishNuGet PackNuGet, {
+Task PublishNuGet PackNuGet, ValidateVersion, {
     $state = Import-Clixml -Path ".\.trash\$Instance\state.clixml"
     $nugetPackagePath = $state.NuGetPackagePath
 
@@ -425,20 +501,11 @@ Task PublishNuGet PackNuGet, {
 }
 
 # Synopsis: Publish NPM package
-Task PublishNPM PackNPM, {
+Task PublishNPM PackNPM, ValidateVersion, {
     $state = Import-Clixml -Path ".\.trash\$Instance\state.clixml"
     $npmPackagePath = $state.NPMPackagePath
 
-    if ($null -eq $env:NPM_TOKEN) {
-        Import-Module -Name Microsoft.PowerShell.SecretManagement
-        $token = Get-Secret -Name 'Fossa-Bridge-NPM-Token' -AsPlainText
-    }
-    else {
-        $token = $env:NPM_TOKEN
-    }
-
-    Exec { npm config set //registry.npmjs.org/:_authToken $token }
-    Exec { npm publish $npmPackagePath --access public }
+    Exec { npm publish $npmPackagePath --access public --provenance }
 }
 
 # Synopsis: Publish
